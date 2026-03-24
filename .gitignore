@@ -1,8 +1,10 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
-/.claude
-/.env
-/.env*
-/artifacts
+**/artifacts/
+**/artifacts/**
+
+**/node_modules/**
+.claude/
+.env
+.env.*
