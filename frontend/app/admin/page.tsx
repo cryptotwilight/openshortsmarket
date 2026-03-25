@@ -5,7 +5,7 @@ import { useContracts, fmt6, parse6 } from '../../src/lib/contracts/useContracts
 import { useProtocolEvents } from '../../src/lib/events/useProtocolEvents';
 import { EventFeed } from '../../src/lib/events/EventFeed';
 import { TxButton } from '../../src/components/TxButton';
-import { CONTRACTS, SUPPORTED_TOKENS } from '../../src/lib/contracts/addresses';
+import { CONTRACTS, SUPPORTED_TOKENS, explorerAddr, explorerTx, SOMNIA_EXPLORER } from '../../src/lib/contracts/addresses';
 
 interface OraclePrice {
   symbol:      string;
@@ -99,8 +99,12 @@ export default function Admin() {
         <section className="glass-card p-8">
           <h2 className="text-xl font-bold mb-4 text-white">Oracle Prices</h2>
           <p className="text-xs text-slate-400 mb-1">
-            <span className="text-white font-semibold">DIAOracleAdapter</span> at <span className="font-mono text-slate-300">{CONTRACTS.ORACLE.slice(0,10)}…</span>
-            {' '}wraps DIA V2 testnet (<span className="font-mono text-slate-300">0x9206296E…</span>).
+            <span className="text-white font-semibold">DIAOracleAdapter</span> at{' '}
+            <a href={explorerAddr(CONTRACTS.ORACLE)} target="_blank" rel="noopener noreferrer"
+              className="font-mono text-blue-400 hover:text-blue-300 transition">{CONTRACTS.ORACLE}</a>
+            {' '}wraps DIA V2 testnet at{' '}
+            <a href={explorerAddr('0x9206296Ea3aEE3E6bdC07F7AaeF14DfCf33d865D')} target="_blank" rel="noopener noreferrer"
+              className="font-mono text-blue-400 hover:text-blue-300 transition">0x9206296Ea3aEE3E6bdC07F7AaeF14DfCf33d865D</a>.
             Supported DIA feeds: USDC/USD · USDT/USD. SHIB &amp; WETH use CoinGecko fallback via oracle-service.mjs.
           </p>
           <p className="text-xs text-slate-500 mb-4">Prices in 6-decimal format ($1.00 = 1,000,000). MAIR methodology · 0.5% deviation · 120s refresh.</p>
@@ -161,11 +165,21 @@ export default function Admin() {
           {/* Contract addresses */}
           <div className="space-y-2 mb-6">
             {Object.entries(CONTRACTS).map(([name, addr]) => (
-              <div key={name} className="flex justify-between items-center text-xs border-b border-slate-700/30 pb-1.5">
-                <span className="text-slate-400 w-36 shrink-0">{name}</span>
-                <span className="text-slate-300 font-mono truncate">{addr.slice(0,10)}…{addr.slice(-6)}</span>
+              <div key={name} className="flex justify-between items-start text-xs border-b border-slate-700/30 pb-1.5 gap-2">
+                <span className="text-slate-400 w-40 shrink-0">{name}</span>
+                <a href={explorerAddr(addr)} target="_blank" rel="noopener noreferrer"
+                  className="text-blue-400 hover:text-blue-300 font-mono transition break-all">
+                  {addr}
+                </a>
               </div>
             ))}
+            <div className="flex justify-between items-start text-xs border-b border-slate-700/30 pb-1.5 gap-2">
+              <span className="text-slate-400 w-40 shrink-0">DIA_ORACLE</span>
+              <a href={explorerAddr('0x9206296Ea3aEE3E6bdC07F7AaeF14DfCf33d865D')} target="_blank" rel="noopener noreferrer"
+                className="text-blue-400 hover:text-blue-300 font-mono transition break-all">
+                0x9206296Ea3aEE3E6bdC07F7AaeF14DfCf33d865D
+              </a>
+            </div>
           </div>
 
           {/* Pool stats */}

@@ -30,3 +30,7 @@ export const SOMNIA_CHAIN = {
   rpcUrls:         ["https://dream-rpc.somnia.network"],
   blockExplorerUrls: ["https://shannon-explorer.somnia.network"],
 } as const;
+
+export const SOMNIA_EXPLORER = 'https://shannon-explorer.somnia.network';
+export const explorerTx   = (hash: string) => `${SOMNIA_EXPLORER}/tx/${hash}`;
+export const explorerAddr = (addr: string) => `${SOMNIA_EXPLORER}/address/${addr}`;

@@ -9,6 +9,8 @@ import { EventFeed }     from '../../src/lib/events/EventFeed';
 import { TxButton }      from '../../src/components/TxButton';
 import { CmcPriceTicker } from '../../src/lib/cmc/CmcPriceTicker';
 import { CONTRACTS, SUPPORTED_TOKENS } from '../../src/lib/contracts/addresses';
+import { useTradingHistory } from '../../src/lib/trading/useTradingHistory';
+import { TradingHistory }    from '../../src/lib/trading/TradingHistory';
 
 interface Position {
   posId:        number;
@@ -33,6 +35,7 @@ export default function Dashboard() {
   const { shortMarket, automationVault, getERC20, hasSigner } = useContracts();
   const { prices, loading: pricesLoading, refresh: refreshPrices } = usePrices();
   const { events, clearEvents }       = useProtocolEvents();
+  const { history: tradeHistory, loading: historyLoading } = useTradingHistory();
 
   // Form state
   const [collateral,    setCollateral]    = useState('');
@@ -255,11 +258,11 @@ export default function Dashboard() {
       {/* Header — wallet balances */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-400">
-          Dashboard
+          Shortsboard
         </h1>
         <div className="flex gap-3 flex-wrap text-sm items-center">
           <div className="glass-card px-4 py-2 text-slate-300">
-            Wallet USDC
+            Collateral
             <span className="text-white font-bold ml-2">${fmt6(walletUsdc, 2)}</span>
           </div>
           <div className="glass-card px-4 py-2 text-slate-300">
@@ -269,10 +272,6 @@ export default function Dashboard() {
           <div className="glass-card px-4 py-2 text-slate-300" title="USDC locked in all active positions">
             Locked
             <span className="text-amber-400 font-bold ml-2">${fmt6(totalLocked, 2)}</span>
-          </div>
-          <div className="glass-card px-4 py-2 text-slate-300" title="Available in ShortMarket deposit (for no-lock shorts)">
-            Pool Available
-            <span className="text-emerald-400 font-bold ml-2">${fmt6(capacity, 2)}</span>
           </div>
           <button onClick={refreshPrices}
             className="glass-card px-3 py-2 text-slate-400 hover:text-white transition text-xs"
@@ -586,7 +585,14 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <EventFeed events={events} onClear={clearEvents} />
+      <TradingHistory history={tradeHistory} loading={historyLoading} />
+
+      {isConnected && (
+        <div>
+          <h3 className="text-sm font-semibold text-slate-400 mb-2">Recent Events (last 5 min)</h3>
+          <EventFeed events={events} onClear={clearEvents} />
+        </div>
+      )}
     </div>
   );
 }
