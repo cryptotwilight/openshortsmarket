@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <defs>
+    <!-- Background gradient: deep dark for Web3 feel -->
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A0D1A"/>
+      <stop offset="100%" stop-color="#0D1526"/>
+    </linearGradient>
+
+    <!-- Somnia brand accent: electric teal/violet -->
+    <linearGradient id="glowGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#00E5B4"/>
+      <stop offset="100%" stop-color="#5B4FE8"/>
+    </linearGradient>
+
+    <!-- Arrow fill gradient -->
+    <linearGradient id="arrowDown" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF4F6E"/>
+      <stop offset="100%" stop-color="#C0283D"/>
+    </linearGradient>
+
+    <!-- Glow filter for accent lines -->
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Subtle outer glow for chart -->
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Corner clip for rounded square frame -->
+    <clipPath id="logoClip">
+      <rect x="0" y="0" width="500" height="500" rx="56"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="500" height="500" rx="56" fill="url(#bg)"/>
+
+  <!-- Subtle grid lines for DeFi/data vibe -->
+  <g opacity="0.045" stroke="#00E5B4" stroke-width="1">
+    <line x1="0" y1="100" x2="500" y2="100"/>
+    <line x1="0" y1="200" x2="500" y2="200"/>
+    <line x1="0" y1="300" x2="500" y2="300"/>
+    <line x1="0" y1="400" x2="500" y2="400"/>
+    <line x1="100" y1="0" x2="100" y2="500"/>
+    <line x1="200" y1="0" x2="200" y2="500"/>
+    <line x1="300" y1="0" x2="300" y2="500"/>
+    <line x1="400" y1="0" x2="400" y2="500"/>
+  </g>
+
+  <!-- ===== CHART ICON — bearish candlestick / shorts market ===== -->
+  <!-- Descending price line (the "short" trend) -->
+  <polyline
+    points="80,165 155,185 235,175 310,210 385,240 420,260"
+    fill="none"
+    stroke="#FF4F6E"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    opacity="0.35"
+    filter="url(#softGlow)"
+  />
+
+  <!-- Candlestick bars — bearish (red/pink) going downward -->
+  <!-- Bar 1 -->
+  <line x1="113" y1="148" x2="113" y2="222" stroke="#FF4F6E" stroke-width="1.5" opacity="0.6"/>
+  <rect x="102" y="160" width="22" height="38" rx="3" fill="#FF4F6E" opacity="0.85"/>
+
+  <!-- Bar 2 -->
+  <line x1="186" y1="158" x2="186" y2="240" stroke="#FF4F6E" stroke-width="1.5" opacity="0.6"/>
+  <rect x="175" y="175" width="22" height="42" rx="3" fill="#FF4F6E" opacity="0.85"/>
+
+  <!-- Bar 3 -->
+  <line x1="260" y1="172" x2="260" y2="258" stroke="#FF4F6E" stroke-width="1.5" opacity="0.6"/>
+  <rect x="249" y="192" width="22" height="45" rx="3" fill="#FF4F6E" opacity="0.85"/>
+
+  <!-- Bar 4 (tallest, accent) -->
+  <line x1="333" y1="192" x2="333" y2="288" stroke="#FF4F6E" stroke-width="1.5" opacity="0.6"/>
+  <rect x="322" y="214" width="22" height="52" rx="3" fill="url(#arrowDown)" opacity="0.95"/>
+
+  <!-- Downward arrow — the signature "short" symbol -->
+  <!-- Arrow shaft -->
+  <line x1="250" y1="276" x2="250" y2="306" stroke="url(#glowGrad)" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
+  <!-- Arrow head -->
+  <polygon points="250,326 234,302 266,302" fill="url(#arrowDown)" filter="url(#glow)"/>
+
+  <!-- Accent teal ring around arrow — "open" symbol -->
+  <circle cx="250" cy="294" r="46" fill="none" stroke="url(#glowGrad)" stroke-width="2" opacity="0.5" filter="url(#softGlow)" stroke-dasharray="8 5"/>
+
+  <!-- ===== TYPOGRAPHY ===== -->
+  <!-- "OSM" large monogram -->
+  <text
+    x="250" y="388"
+    font-family="'Courier New', 'Courier', monospace"
+    font-size="52"
+    font-weight="700"
+    fill="#FFFFFF"
+    text-anchor="middle"
+    letter-spacing="10"
+    opacity="0.95"
+  >OSM</text>
+
+  <!-- Full name, compact -->
+  <text
+    x="250" y="414"
+    font-family="'Courier New', 'Courier', monospace"
+    font-size="13"
+    font-weight="400"
+    fill="#00E5B4"
+    text-anchor="middle"
+    letter-spacing="4"
+    opacity="0.85"
+  >OPEN SHORTS MARKET</text>
+
+  <!-- Somnia tag line -->
+  <text
+    x="250" y="440"
+    font-family="'Courier New', 'Courier', monospace"
+    font-size="10"
+    font-weight="400"
+    fill="#5B4FE8"
+    text-anchor="middle"
+    letter-spacing="3"
+    opacity="0.75"
+  >BUILT ON SOMNIA</text>
+
+  <!-- Outer border frame -->
+  <rect x="2" y="2" width="496" height="496" rx="54" fill="none" stroke="url(#glowGrad)" stroke-width="1.5" opacity="0.4"/>
+
+</svg>

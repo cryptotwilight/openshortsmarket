@@ -1,46 +1,181 @@
 'use client';
+import { useState, useEffect, useCallback } from 'react';
+import { useWallet } from '../../src/lib/wallet/WalletContext';
+import { useContracts, fmt6, parse6 } from '../../src/lib/contracts/useContracts';
+import { useProtocolEvents } from '../../src/lib/events/useProtocolEvents';
+import { EventFeed } from '../../src/lib/events/EventFeed';
+import { TxButton } from '../../src/components/TxButton';
+import { CONTRACTS, SUPPORTED_TOKENS } from '../../src/lib/contracts/addresses';
+
+interface OraclePrice { symbol: string; address: string; price: bigint; }
 
 export default function Admin() {
+  const { isConnected }          = useWallet();
+  const { oracle, poolManager, shortMarket } = useContracts();
+  const { events, clearEvents }  = useProtocolEvents();
+
+  const [oraclePrices, setOraclePrices] = useState<OraclePrice[]>([]);
+  const [newPrices,    setNewPrices]    = useState<Record<string, string>>({});
+  const [poolStats,    setPoolStats]    = useState<{ symbol: string; deposits: bigint; borrowed: bigint }[]>([]);
+  const [shortCount,   setShortCount]  = useState<number>(0);
+  const [loading,      setLoading]     = useState(false);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [prices, pools, nextId] = await Promise.all([
+        Promise.all(
+          SUPPORTED_TOKENS.map(async t => ({
+            symbol: t.symbol,
+            address: t.address,
+            price: await oracle.getPrice(t.address) as bigint,
+          }))
+        ),
+        Promise.all(
+          SUPPORTED_TOKENS.map(async t => ({
+            symbol: t.symbol,
+            deposits: await poolManager.totalDeposits(t.address) as bigint,
+            borrowed: await poolManager.totalBorrowed(t.address) as bigint,
+          }))
+        ),
+        shortMarket.nextPositionId(),
+      ]);
+      setOraclePrices(prices);
+      setPoolStats(pools);
+      setShortCount(Number(nextId));
+    } catch { /* ignore */ } finally { setLoading(false); }
+  }, [oracle, poolManager, shortMarket]);
+
+  useEffect(() => {
+    loadData();
+    const id = setInterval(loadData, 15_000);
+    return () => clearInterval(id);
+  }, [loadData]);
+
+  useEffect(() => { if (events.length > 0) loadData(); }, [events, loadData]);
+
+  const handleUpdatePrice = async (tokenAddr: string) => {
+    const price = parse6(newPrices[tokenAddr] ?? '');
+    const tx    = await oracle.updatePrice(tokenAddr, price);
+    await tx.wait();
+    setNewPrices(p => ({ ...p, [tokenAddr]: '' }));
+    await loadData();
+  };
+
   return (
-    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-red-400">
-        Admin Console
-      </h1>
-      <p className="text-slate-300">Monitor protocol health, approve new token pools for shorting, and check Somnia Reactivity status.</p>
+    <div className="space-y-8 animate-in fade-in duration-500">
+      <div className="flex flex-wrap justify-between items-center gap-4">
+        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-orange-400 to-red-400">
+          Admin Console
+        </h1>
+        {loading && <span className="text-xs text-slate-400">Refreshing…</span>}
+      </div>
+
+      <p className="text-slate-400 text-sm">
+        Monitor protocol health, update oracle prices, and observe Somnia Reactivity automation.
+      </p>
+
+      {!isConnected && (
+        <div className="glass-card p-4 text-center text-slate-400 border border-yellow-500/20 bg-yellow-500/5 text-sm">
+          Connect your wallet to update oracle prices.
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+        {/* Oracle Prices */}
         <section className="glass-card p-8">
-          <h2 className="text-xl font-bold mb-4 text-white">Approve New Asset Pool</h2>
-          <div className="flex gap-4 mb-4">
-            <input type="text" placeholder="Token Contract Address" className="input-field" />
-            <button className="btn-primary bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-400 hover:to-red-400 shadow-orange-500/30 whitespace-nowrap">
-              Approve Pool
-            </button>
+          <h2 className="text-xl font-bold mb-4 text-white">Oracle Prices</h2>
+          <p className="text-xs text-slate-400 mb-4">
+            DIAOracleAdapter — WETH &amp; SHIB updated every 60s by oracle-service.mjs via CoinGecko.
+            Prices are in 6-decimal format ($1.00 = 1,000,000).
+          </p>
+          <div className="space-y-4">
+            {oraclePrices.map(op => {
+              const usd = Number(op.price) / 1e6;
+              return (
+                <div key={op.address} className="bg-slate-800/40 rounded-lg p-4">
+                  <div className="flex justify-between items-center mb-3">
+                    <span className="font-bold text-white">{op.symbol}</span>
+                    <span className="text-emerald-400 font-mono font-bold">${usd.toFixed(6)}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      placeholder="New price ($)"
+                      suppressHydrationWarning className="input-field flex-1 text-sm"
+                      value={newPrices[op.address] ?? ''}
+                      onChange={e => setNewPrices(p => ({ ...p, [op.address]: e.target.value }))}
+                    />
+                    <TxButton
+                      label="Update"
+                      pendingLabel="Updating…"
+                      onClick={() => handleUpdatePrice(op.address)}
+                      disabled={!isConnected || !newPrices[op.address]}
+                      className="bg-gradient-to-r from-orange-500 to-red-500 whitespace-nowrap text-sm"
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
-          <p className="text-xs text-slate-400">Only tokens with reliable Somnia oracle feeds should be approved.</p>
         </section>
 
-        <section className="glass-card p-8 border border-red-500/30 bg-red-500/5">
-          <h2 className="text-xl font-bold mb-4 text-red-400">System Monitoring</h2>
-          <div className="space-y-4">
-            <div className="flex justify-between items-center border-b border-slate-700/50 pb-2">
-              <span className="text-slate-300">Somnia Oracle Status</span>
-              <span className="text-emerald-400 font-bold flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                Active and Syncing
-              </span>
-            </div>
-            <div className="flex justify-between items-center border-b border-slate-700/50 pb-2">
-              <span className="text-slate-300">Reactivity Subscriptions</span>
-              <span className="text-emerald-400 font-bold">Configured (min 32 SOMI valid)</span>
-            </div>
-            <div className="flex justify-between items-center pb-2">
-              <span className="text-slate-300">Global Bad Debt</span>
-              <span className="text-white font-bold">$0.00 USDC</span>
-            </div>
+        {/* System Monitoring */}
+        <section className="glass-card p-8">
+          <h2 className="text-xl font-bold mb-4 text-white">System Monitoring</h2>
+
+          {/* Contract addresses */}
+          <div className="space-y-2 mb-6">
+            {Object.entries(CONTRACTS).map(([name, addr]) => (
+              <div key={name} className="flex justify-between items-center text-xs border-b border-slate-700/30 pb-1.5">
+                <span className="text-slate-400 w-36 shrink-0">{name}</span>
+                <span className="text-slate-300 font-mono truncate">{addr.slice(0,10)}…{addr.slice(-6)}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* Pool stats */}
+          <h3 className="text-sm font-semibold text-slate-300 mb-3">Pool Liquidity</h3>
+          <div className="space-y-3">
+            {poolStats.map(ps => {
+              const util = ps.deposits > 0n ? Number(ps.borrowed) / Number(ps.deposits) : 0;
+              return (
+                <div key={ps.symbol} className="bg-slate-800/40 rounded-lg p-3 text-sm">
+                  <div className="flex justify-between mb-2">
+                    <span className="font-bold text-white">{ps.symbol}</span>
+                    <span className="text-slate-400">{(util * 100).toFixed(1)}% utilised</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-400 mb-2">
+                    <span>Deposited: <span className="text-white">{fmt6(ps.deposits, 2)}</span></span>
+                    <span>Borrowed: <span className="text-orange-400">{fmt6(ps.borrowed, 2)}</span></span>
+                    <span>Free: <span className="text-emerald-400">{fmt6(ps.deposits > ps.borrowed ? ps.deposits - ps.borrowed : 0n, 2)}</span></span>
+                  </div>
+                  <div className="h-1 bg-slate-700 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-emerald-500 to-orange-500 rounded-full"
+                      style={{ width: `${Math.min(util * 100, 100)}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 flex justify-between items-center text-sm border-t border-slate-700/50 pt-4">
+            <span className="text-slate-400">Total Shorts Created</span>
+            <span className="text-white font-bold">{shortCount}</span>
+          </div>
+
+          <div className="mt-3 flex justify-between items-center text-sm">
+            <span className="text-slate-400">Somnia Reactivity</span>
+            <span className="text-emerald-400 font-bold flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse inline-block" />
+              LiquidatorHandler active
+            </span>
           </div>
         </section>
       </div>
+
+      <EventFeed events={events} onClear={clearEvents} />
     </div>
   );
 }
