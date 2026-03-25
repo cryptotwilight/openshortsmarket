@@ -60,7 +60,9 @@ export default function Dashboard() {
   const borrowVal        = parseFloat(borrowAmount || '0') * currentPrice; // in USD
   const lockedUsdc       = borrowVal > 0 ? (borrowVal * COLLATERAL_RATIO).toFixed(6) : '';
   const lockedUsdcBigInt = lockedUsdc ? parse6(lockedUsdc) : 0n;
-  const hasCapacity      = lockedUsdcBigInt === 0n || lockedUsdcBigInt <= capacity;
+  // Vault positions take USDC from wallet directly; direct positions consume ShortMarket deposit
+  const availableForOpen = lockCollateral ? walletUsdc : capacity;
+  const hasCapacity      = lockedUsdcBigInt === 0n || lockedUsdcBigInt <= availableForOpen;
 
   const tokenSymbol = useCallback((addr: string) =>
     SUPPORTED_TOKENS.find(t => t.address.toLowerCase() === addr.toLowerCase())?.symbol ?? addr.slice(0,8),
@@ -260,7 +262,7 @@ export default function Dashboard() {
             <span className="text-white font-bold ml-2">${fmt6(deposited, 2)}</span>
           </div>
           <div className="glass-card px-4 py-2 text-slate-300">
-            Available
+            Collateral Pool
             <span className="text-emerald-400 font-bold ml-2">${fmt6(capacity, 2)}</span>
           </div>
           <button onClick={refreshPrices}
@@ -366,7 +368,7 @@ export default function Dashboard() {
                 <div className="flex justify-between items-center mb-1">
                   <label className="text-xs text-slate-400">Required Collateral (125%)</label>
                   <span className={`text-xs font-semibold ${hasCapacity ? 'text-emerald-400' : 'text-red-400'}`}>
-                    Available: ${fmt6(capacity, 2)} USDC
+                    Wallet: ${fmt6(walletUsdc, 2)} USDC
                   </span>
                 </div>
                 <div className={`input-field w-full flex items-center justify-between bg-slate-800/60 cursor-default select-none
@@ -382,7 +384,7 @@ export default function Dashboard() {
                 </div>
                 {!hasCapacity && (
                   <p className="text-xs text-red-400 mt-1">
-                    Insufficient capacity. Max borrow ≈ {currentPrice > 0 ? (Number(capacity) / 1e6 / currentPrice / COLLATERAL_RATIO).toFixed(0) : '—'} {selectedToken.symbol}
+                    Insufficient wallet USDC. Max borrow ≈ {currentPrice > 0 ? (Number(walletUsdc) / 1e6 / currentPrice / COLLATERAL_RATIO).toFixed(0) : '—'} {selectedToken.symbol}
                   </p>
                 )}
               </div>
