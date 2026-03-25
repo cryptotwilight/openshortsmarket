@@ -7,7 +7,13 @@ import { EventFeed } from '../../src/lib/events/EventFeed';
 import { TxButton } from '../../src/components/TxButton';
 import { CONTRACTS, SUPPORTED_TOKENS } from '../../src/lib/contracts/addresses';
 
-interface OraclePrice { symbol: string; address: string; price: bigint; }
+interface OraclePrice {
+  symbol:      string;
+  address:     string;
+  price:       bigint;
+  diaKey:      string;      // '' if no DIA feed configured
+  diaRaw:      bigint;      // 0 if DIA feed unavailable / not set
+}
 
 export default function Admin() {
   const { isConnected }          = useWallet();
@@ -25,11 +31,17 @@ export default function Admin() {
     try {
       const [prices, pools, nextId] = await Promise.all([
         Promise.all(
-          SUPPORTED_TOKENS.map(async t => ({
-            symbol: t.symbol,
-            address: t.address,
-            price: await oracle.getPrice(t.address) as bigint,
-          }))
+          SUPPORTED_TOKENS.map(async t => {
+            const [price, diaKey] = await Promise.all([
+              oracle.getPrice(t.address) as Promise<bigint>,
+              oracle.diaKeys(t.address)  as Promise<string>,
+            ]);
+            let diaRaw = 0n;
+            if (diaKey) {
+              try { [diaRaw] = await oracle.getDIARaw(diaKey) as [bigint, bigint]; } catch { /* ok */ }
+            }
+            return { symbol: t.symbol, address: t.address, price, diaKey, diaRaw };
+          })
         ),
         Promise.all(
           SUPPORTED_TOKENS.map(async t => ({
@@ -86,18 +98,39 @@ export default function Admin() {
         {/* Oracle Prices */}
         <section className="glass-card p-8">
           <h2 className="text-xl font-bold mb-4 text-white">Oracle Prices</h2>
-          <p className="text-xs text-slate-400 mb-4">
-            DIAOracleAdapter — WETH &amp; SHIB updated every 60s by oracle-service.mjs via CoinGecko.
-            Prices are in 6-decimal format ($1.00 = 1,000,000).
+          <p className="text-xs text-slate-400 mb-1">
+            <span className="text-white font-semibold">DIAOracleAdapter</span> at <span className="font-mono text-slate-300">{CONTRACTS.ORACLE.slice(0,10)}…</span>
+            {' '}wraps DIA V2 testnet (<span className="font-mono text-slate-300">0x9206296E…</span>).
+            Supported DIA feeds: USDC/USD · USDT/USD. SHIB &amp; WETH use CoinGecko fallback via oracle-service.mjs.
           </p>
+          <p className="text-xs text-slate-500 mb-4">Prices in 6-decimal format ($1.00 = 1,000,000). MAIR methodology · 0.5% deviation · 120s refresh.</p>
           <div className="space-y-4">
             {oraclePrices.map(op => {
               const usd = Number(op.price) / 1e6;
+              const isDiaLive   = op.diaKey !== '' && op.diaRaw > 0n;
+              const isDiaNoData = op.diaKey !== '' && op.diaRaw === 0n;
               return (
                 <div key={op.address} className="bg-slate-800/40 rounded-lg p-4">
-                  <div className="flex justify-between items-center mb-3">
-                    <span className="font-bold text-white">{op.symbol}</span>
-                    <span className="text-emerald-400 font-mono font-bold">${usd.toFixed(6)}</span>
+                  <div className="flex justify-between items-center mb-2">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-white">{op.symbol}</span>
+                      {isDiaLive && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono border border-emerald-500/30">
+                          DIA · {op.diaKey}
+                        </span>
+                      )}
+                      {isDiaNoData && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-500/20 text-yellow-400 font-mono border border-yellow-500/30">
+                          DIA({op.diaKey})→fallback
+                        </span>
+                      )}
+                      {!op.diaKey && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700/60 text-slate-400 border border-slate-600/30">
+                          CoinGecko fallback
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-emerald-400 font-mono font-bold">${usd < 0.01 ? usd.toFixed(8) : usd.toFixed(6)}</span>
                   </div>
                   <div className="flex gap-2">
                     <input

@@ -1,8 +1,12 @@
 /**
- * oracle-service.mjs — CoinGecko → DIAOracleAdapter price keeper
+ * oracle-service.mjs — CoinGecko → DIAOracleAdapter fallback price keeper
  *
- * WETH is fed live by the DIA oracle on-chain (ETH/USD, refreshes every ~120s).
- * This service only needs to push SHIB prices (no DIA testnet feed for SHIB).
+ * DIA Oracle V2 (Somnia testnet: 0x9206296Ea3aEE3E6bdC07F7AaeF14DfCf33d865D)
+ * Live DIA feeds on testnet: USDC/USD · USDT/USD · BTC/USD · SOL/USD · ARB/USD · SOMI/USD
+ *   → These are handled automatically on-chain; no push needed from this service.
+ *
+ * NOT on DIA testnet: ETH/USD (returns 0), SHIB (no feed)
+ *   → This service pushes SHIB + WETH prices via CoinGecko every 60s.
  *
  * Usage:
  *   node scripts/oracle-service.mjs
@@ -31,7 +35,7 @@ const adapter  = new ethers.Contract(addresses.ORACLE, ADAPTER_ABI, signer);
 // Also update deploy script reference
 const DIA_CHECKSUM = '0x9206296Ea3aEE3E6bdC07F7AaeF14DfCf33d865D';
 
-// SHIB and WETH — no working DIA feed on Somnia testnet for these, use CoinGecko
+// Tokens with no DIA feed on Somnia testnet → push via CoinGecko
 const FALLBACK_TOKENS = [
   { id: 'shiba-inu',   address: addresses.SHIB, symbol: 'SHIB' },
   { id: 'weth',        address: addresses.WETH, symbol: 'WETH' },
@@ -48,12 +52,22 @@ async function fetchCoinGecko() {
 // $1.234567 → 1_234_567n  (6-decimal bigint)
 const toPrice6 = (usd) => BigInt(Math.round(usd * 1_000_000));
 
-async function logDIAPrice() {
-  try {
-    const [rawPrice, ts] = await adapter.getDIARaw('ETH/USD');
-    const usd = Number(rawPrice) / 1e8;
-    console.log(`  [DIA live] ETH/USD = $${usd.toFixed(2)} (ts ${ts})`);
-  } catch { /* ignore */ }
+async function logDIAFeeds() {
+  // Log live DIA feeds (auto-updated on-chain — no push needed)
+  for (const key of ['USDC/USD', 'USDT/USD']) {
+    try {
+      const [rawPrice, ts] = await adapter.getDIARaw(key);
+      if (rawPrice > 0n) {
+        const usd = Number(rawPrice) / 1e8;
+        const age = Math.round(Date.now() / 1000 - Number(ts));
+        console.log(`  [DIA live] ${key} = $${usd.toFixed(6)} (${age}s ago)`);
+      } else {
+        console.log(`  [DIA] ${key} = no data`);
+      }
+    } catch { /* ignore */ }
+  }
+  // ETH/USD intentionally returns 0 on Somnia testnet — WETH uses CoinGecko fallback
+  console.log(`  [DIA] ETH/USD = not available on Somnia testnet → WETH uses CoinGecko`);
 }
 
 async function tick() {
@@ -74,8 +88,8 @@ async function tick() {
       }
     }
 
-    // Log DIA live price for info (no tx needed — DIA updates itself on-chain)
-    await logDIAPrice();
+    // Log DIA live feeds for info (auto-updated on-chain — no tx needed)
+    await logDIAFeeds();
 
   } catch (e) {
     console.error(`[${now}] Fetch error: ${e.message}`);
@@ -86,8 +100,8 @@ console.log('Oracle service starting…');
 console.log(`  DIAOracleAdapter : ${addresses.ORACLE}`);
 console.log(`  DIA Oracle V2    : ${addresses.DIA_ORACLE}`);
 console.log(`  Signer           : ${await signer.getAddress()}`);
-console.log(`  Pushing          : SHIB + WETH (CoinGecko, every 60s)`);
-console.log(`  Note             : ETH/USD not available on Somnia testnet DIA — using CoinGecko fallback`);
+console.log(`  DIA live feeds   : USDC/USD · USDT/USD (auto-updated on-chain, no push needed)`);
+console.log(`  CoinGecko push   : SHIB + WETH every 60s (ETH/USD not on Somnia testnet DIA)`);
 
 await tick();
 setInterval(tick, 60_000);
