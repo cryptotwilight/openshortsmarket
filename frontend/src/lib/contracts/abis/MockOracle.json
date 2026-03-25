@@ -1,0 +1,86 @@
+{
+  "_format": "hh-sol-artifact-1",
+  "contractName": "MockOracle",
+  "sourceName": "contracts/MockOracle.sol",
+  "abi": [
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "newPrice",
+          "type": "uint256"
+        }
+      ],
+      "name": "PriceUpdated",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "getPrice",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "name": "prices",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "newPrice",
+          "type": "uint256"
+        }
+      ],
+      "name": "updatePrice",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "bytecode": "0x6080604052348015600f57600080fd5b506101a58061001f6000396000f3fe608060405234801561001057600080fd5b50600436106100415760003560e01c806341976e0914610046578063457972de14610081578063cfed246b14610096575b600080fd5b61006f610054366004610123565b6001600160a01b031660009081526020819052604090205490565b60405190815260200160405180910390f35b61009461008f366004610145565b6100b6565b005b61006f6100a4366004610123565b60006020819052908152604090205481565b6001600160a01b0382166000818152602081815260409182902084905590518381527f0d86730737b142fc160892fa8a0f2db687a92a0e294d1ad70624cf5acef03b84910160405180910390a25050565b80356001600160a01b038116811461011e57600080fd5b919050565b60006020828403121561013557600080fd5b61013e82610107565b9392505050565b6000806040838503121561015857600080fd5b61016183610107565b94602093909301359350505056fea2646970667358221220c4ad5c663eb8b853db147c5f84ca14d8f69108d62013ff0fe0a68a43ef282e9f64736f6c634300081e0033",
+  "deployedBytecode": "0x608060405234801561001057600080fd5b50600436106100415760003560e01c806341976e0914610046578063457972de14610081578063cfed246b14610096575b600080fd5b61006f610054366004610123565b6001600160a01b031660009081526020819052604090205490565b60405190815260200160405180910390f35b61009461008f366004610145565b6100b6565b005b61006f6100a4366004610123565b60006020819052908152604090205481565b6001600160a01b0382166000818152602081815260409182902084905590518381527f0d86730737b142fc160892fa8a0f2db687a92a0e294d1ad70624cf5acef03b84910160405180910390a25050565b80356001600160a01b038116811461011e57600080fd5b919050565b60006020828403121561013557600080fd5b61013e82610107565b9392505050565b6000806040838503121561015857600080fd5b61016183610107565b94602093909301359350505056fea2646970667358221220c4ad5c663eb8b853db147c5f84ca14d8f69108d62013ff0fe0a68a43ef282e9f64736f6c634300081e0033",
+  "linkReferences": {},
+  "deployedLinkReferences": {}
+}

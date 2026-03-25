@@ -20,6 +20,9 @@ export default function Home() {
           <Link href="/invest" className="glass-card px-8 py-3 rounded-xl font-semibold hover:bg-slate-800 transition-colors border-slate-700">
             Provide Liquidity
           </Link>
+          <Link href="/docs" className="glass-card px-8 py-3 rounded-xl font-semibold hover:bg-slate-800 transition-colors border-slate-700 text-slate-400">
+            Docs
+          </Link>
         </div>
         
         <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 text-left">

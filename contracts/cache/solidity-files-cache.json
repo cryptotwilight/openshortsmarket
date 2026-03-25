@@ -727,6 +727,43 @@
       "artifacts": [
         "IERC165"
       ]
+    },
+    "C:\\work\\in-repo\\openshortsmarket\\contracts\\contracts\\DIAOracleAdapter.sol": {
+      "lastModificationDate": 1774383837963,
+      "contentHash": "b20584f54b6c41f68e5b92af3423f92a",
+      "sourceName": "contracts/DIAOracleAdapter.sol",
+      "solcConfig": {
+        "version": "0.8.30",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "evmVersion": "paris",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "DIAOracleAdapter",
+        "IDIAOracleV2"
+      ]
     }
   }
 }

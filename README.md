@@ -127,6 +127,27 @@ Open [http://localhost:3000](http://localhost:3000). Connect your Somnia testnet
 
 ---
 
+## Deployed Contracts (Somnia Testnet)
+
+Chain ID: **50312** · RPC: `https://dream-rpc.somnia.network`
+
+| Contract | Address |
+|---|---|
+| USDC (MockERC20) | `0xD3D7217045aDf0bF47A3e2C074E05c5F079E4F0e` |
+| USDT (MockERC20) | `0xd0C19F2CFeC6ad7daFd6DC59bA355f85c465D00E` |
+| SHIB (MockERC20) | `0xc312E018Ce44E92C6872f1EC09405f2890e66c8B` |
+| WETH (MockERC20) | `0x000E1720De97B76adC8BcfA9aC0b399AE99bad33` |
+| MockOracle | `0xE9Fffa888711F7A28e746443fC7784d3E7CA3569` |
+| MockSwapRouter | `0x3F69e349A799566D1b26035EF7A810D8db154A00` |
+| PoolManager | `0xcd389669Fc547c36172A56611b6692dA6f8e92fB` |
+| ShortMarket | `0x1C27C7ec3e946c1b50608995846e4ED2e72bDCda` |
+| AutomationVault | `0x305f0e03A81fcE7818c118142322bE6285ab5609` |
+| LiquidatorHandler | `0x48Beb45001e46dc21776Eb9c39DB54EB15Bcc5d9` |
+
+Deployed by `0xC4E87Cb849E4Bdbf5Ce8cC2a902a5F9E6ba14D42`. Explorer: [Shannon Explorer](https://shannon-explorer.somnia.network)
+
+---
+
 ## Testnet
 
 OSM is deployed on the **Somnia testnet**.

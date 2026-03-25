@@ -64,6 +64,11 @@ export default function Dashboard() {
   const availableForOpen = lockCollateral ? walletUsdc : capacity;
   const hasCapacity      = lockedUsdcBigInt === 0n || lockedUsdcBigInt <= availableForOpen;
 
+  // Total USDC locked across all active positions (vault + direct)
+  // Vault positions deplete wallet; direct positions deplete ShortMarket deposit.
+  // Both are reflected here for a unified "Locked" display.
+  const totalLocked = positions.reduce((acc, p) => acc + p.lockedUsdc, 0n);
+
   const tokenSymbol = useCallback((addr: string) =>
     SUPPORTED_TOKENS.find(t => t.address.toLowerCase() === addr.toLowerCase())?.symbol ?? addr.slice(0,8),
   []);
@@ -261,8 +266,12 @@ export default function Dashboard() {
             Deposited
             <span className="text-white font-bold ml-2">${fmt6(deposited, 2)}</span>
           </div>
-          <div className="glass-card px-4 py-2 text-slate-300">
-            Collateral Pool
+          <div className="glass-card px-4 py-2 text-slate-300" title="USDC locked in all active positions">
+            Locked
+            <span className="text-amber-400 font-bold ml-2">${fmt6(totalLocked, 2)}</span>
+          </div>
+          <div className="glass-card px-4 py-2 text-slate-300" title="Available in ShortMarket deposit (for no-lock shorts)">
+            Pool Available
             <span className="text-emerald-400 font-bold ml-2">${fmt6(capacity, 2)}</span>
           </div>
           <button onClick={refreshPrices}
