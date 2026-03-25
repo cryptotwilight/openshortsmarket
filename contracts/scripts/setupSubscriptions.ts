@@ -17,7 +17,7 @@ async function main() {
   if (!privateKey) throw new Error("Missing PRIVATE_KEY in .env");
 
   // account needs a 0x prefix for viem
-  const account = privateKeyToAccount(`0x${privateKey.replace('0x', '')}`);
+  const account = privateKeyToAccount(`0x${privateKey.replace('0x', '')}` as `0x${string}`);
 
   const publicClient = createPublicClient({
     chain: SOMNIA_TESTNET,
@@ -31,8 +31,8 @@ async function main() {
   });
 
   const sdk = new SDK({
-    publicClient,
-    walletClient,
+    public: publicClient,
+    wallet: walletClient,
   });
 
   const handlerAddress = process.env.LIQUIDATOR_HANDLER_ADDRESS;
