@@ -31,9 +31,10 @@ export function TradingHistory({ history, loading }: { history: TradeRecord[]; l
                 <th className="px-3 py-3">Borrowed</th>
                 <th className="px-3 py-3">Entry USDT</th>
                 <th className="px-3 py-3">Locked USDC</th>
-                <th className="px-3 py-3">Profit</th>
+                <th className="px-3 py-3">Profit / Loss</th>
                 <th className="px-3 py-3">Outcome</th>
                 <th className="px-3 py-3">Closed By</th>
+                <th className="px-3 py-3">Time</th>
                 <th className="px-3 py-3 rounded-tr-lg">Tx</th>
               </tr>
             </thead>
@@ -65,6 +66,9 @@ export function TradingHistory({ history, loading }: { history: TradeRecord[]; l
                     </td>
                     <td className="px-3 py-3">
                       <span className={`text-xs px-2 py-0.5 rounded border ${cls}`}>{label}</span>
+                    </td>
+                    <td className="px-3 py-3 text-xs text-slate-400 font-mono tabular-nums whitespace-nowrap">
+                      {r.timestamp.toLocaleString([], { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                     </td>
                     <td className="px-3 py-3">
                       <a href={explorerTx(r.txHash)} target="_blank" rel="noopener noreferrer"

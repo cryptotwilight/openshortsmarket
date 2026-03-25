@@ -26,7 +26,7 @@ export function useTradingHistory() {
     setLoading(true);
     try {
       const latest = await readProvider.getBlockNumber();
-      const from   = Math.max(0, latest - 50_000); // ~2.7 hrs at 5 blocks/sec
+      const from   = Math.max(0, latest - 500_000); // ~27 hrs at 5 blocks/sec
 
       const smAddr = await shortMarket.getAddress();
 
@@ -90,6 +90,13 @@ export function useTradingHistory() {
             }
           } catch { /* ignore profit lookup failure */ }
 
+          // Get actual block timestamp
+          let timestamp = new Date();
+          try {
+            const block = await readProvider.getBlock(log.blockNumber);
+            if (block) timestamp = new Date(Number(block.timestamp) * 1000);
+          } catch { /* fallback to now */ }
+
           records.push({
             posId, symbol: sym,
             borrowAmount: pos.borrowAmount,
@@ -100,7 +107,7 @@ export function useTradingHistory() {
             closedBy,
             txHash: log.transactionHash,
             blockNum: log.blockNumber,
-            timestamp: new Date(),
+            timestamp,
           });
         } catch { /* skip this record */ }
       }

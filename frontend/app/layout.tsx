@@ -30,7 +30,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               </span>
             </Link>
             <div className="flex gap-6 items-center">
-              <Link href="/dashboard" className="text-slate-300 hover:text-white transition">Dashboard</Link>
+              <Link href="/dashboard" className="text-slate-300 hover:text-white transition">Shortsboard</Link>
               <Link href="/invest"    className="text-slate-300 hover:text-white transition">Invest</Link>
               <Link href="/admin"     className="text-slate-300 hover:text-white transition">Admin</Link>
               <Link href="/docs"      className="text-slate-300 hover:text-white transition">Docs</Link>

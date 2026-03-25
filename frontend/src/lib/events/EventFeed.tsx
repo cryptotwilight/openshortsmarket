@@ -52,7 +52,7 @@ function summarise(e: ProtocolEvent): string {
 }
 
 export function EventFeed({ events, onClear }: { events: ProtocolEvent[]; onClear: () => void }) {
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(true);
 
   const maxBlock = events.length > 0 ? Math.max(...events.map(e => e.blockNum)) : 0;
   const filtered = showAll ? events : events.filter(e => e.blockNum >= maxBlock - 1500);

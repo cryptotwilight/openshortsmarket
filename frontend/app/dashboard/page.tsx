@@ -261,17 +261,23 @@ export default function Dashboard() {
           Shortsboard
         </h1>
         <div className="flex gap-3 flex-wrap text-sm items-center">
-          <div className="glass-card px-4 py-2 text-slate-300">
-            Collateral
-            <span className="text-white font-bold ml-2">${fmt6(walletUsdc, 2)}</span>
-          </div>
-          <div className="glass-card px-4 py-2 text-slate-300">
-            Deposited
-            <span className="text-white font-bold ml-2">${fmt6(deposited, 2)}</span>
+          {/* Available Collateral = wallet USDC minus what's locked in open positions */}
+          <div className="glass-card px-4 py-2 text-slate-300" title="Wallet USDC available after locked positions">
+            <div className="text-xs text-slate-500 mb-0.5">Collateral Available</div>
+            <span className={`font-bold text-base ${walletUsdc >= totalLocked ? 'text-emerald-400' : 'text-red-400'}`}>
+              ${fmt6(walletUsdc >= totalLocked ? walletUsdc - totalLocked : 0n, 2)}
+            </span>
+            {totalLocked > 0n && (
+              <span className="text-xs text-slate-500 ml-2">({fmt6(walletUsdc, 2)} − {fmt6(totalLocked, 2)} locked)</span>
+            )}
           </div>
           <div className="glass-card px-4 py-2 text-slate-300" title="USDC locked in all active positions">
-            Locked
-            <span className="text-amber-400 font-bold ml-2">${fmt6(totalLocked, 2)}</span>
+            <div className="text-xs text-slate-500 mb-0.5">Locked in Positions</div>
+            <span className="text-amber-400 font-bold text-base">${fmt6(totalLocked, 2)}</span>
+          </div>
+          <div className="glass-card px-4 py-2 text-slate-300">
+            <div className="text-xs text-slate-500 mb-0.5">Direct Deposit</div>
+            <span className="text-white font-bold text-base">${fmt6(deposited, 2)}</span>
           </div>
           <button onClick={refreshPrices}
             className="glass-card px-3 py-2 text-slate-400 hover:text-white transition text-xs"

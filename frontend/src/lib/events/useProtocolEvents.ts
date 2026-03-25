@@ -44,8 +44,8 @@ export function useProtocolEvents() {
   const poll = useCallback(async () => {
     try {
       const latest = await readProvider.getBlockNumber();
-      // Somnia is ~5 blocks/second; look back 5000 blocks (~16 min) on first load
-      const from   = lastBlockRef.current > 0 ? lastBlockRef.current + 1 : Math.max(0, latest - 5000);
+      // Somnia is ~5 blocks/second; look back 50000 blocks (~2.7 hrs) on first load
+      const from   = lastBlockRef.current > 0 ? lastBlockRef.current + 1 : Math.max(0, latest - 50_000);
       if (from > latest) return;
       lastBlockRef.current = latest;
 
