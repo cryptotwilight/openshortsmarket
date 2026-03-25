@@ -7,6 +7,7 @@ import { usePrices }     from '../../src/lib/oracle/usePrices';
 import { useProtocolEvents } from '../../src/lib/events/useProtocolEvents';
 import { EventFeed }     from '../../src/lib/events/EventFeed';
 import { TxButton }      from '../../src/components/TxButton';
+import { CmcPriceTicker } from '../../src/lib/cmc/CmcPriceTicker';
 import { CONTRACTS, SUPPORTED_TOKENS } from '../../src/lib/contracts/addresses';
 
 interface Position {
@@ -295,6 +296,7 @@ export default function Dashboard() {
           <p className="text-xs text-slate-400">
             One deposit backs multiple isolated short positions simultaneously.
           </p>
+          <CmcPriceTicker />
         </section>
 
         {/* Open Short */}
