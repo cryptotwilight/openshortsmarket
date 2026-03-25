@@ -63,14 +63,14 @@ export default function Dashboard() {
   const borrowVal        = parseFloat(borrowAmount || '0') * currentPrice; // in USD
   const lockedUsdc       = borrowVal > 0 ? (borrowVal * COLLATERAL_RATIO).toFixed(6) : '';
   const lockedUsdcBigInt = lockedUsdc ? parse6(lockedUsdc) : 0n;
-  // Vault positions take USDC from wallet directly; direct positions consume ShortMarket deposit
-  const availableForOpen = lockCollateral ? walletUsdc : capacity;
-  const hasCapacity      = lockedUsdcBigInt === 0n || lockedUsdcBigInt <= availableForOpen;
-
-  // Total USDC locked across all active positions (vault + direct)
-  // Vault positions deplete wallet; direct positions deplete ShortMarket deposit.
-  // Both are reflected here for a unified "Locked" display.
+  // Total USDC reserved across all active positions (vault + direct)
   const totalLocked = positions.reduce((acc, p) => acc + p.lockedUsdc, 0n);
+
+  // Available collateral = deposited − all reserved positions
+  // Vault positions reserve from the vault's sub-deposit (funded from wallet on open),
+  // but we unify the view here so the user sees $1000 − reserved = available.
+  const netAvailable = deposited >= totalLocked ? deposited - totalLocked : 0n;
+  const hasCapacity  = lockedUsdcBigInt === 0n || lockedUsdcBigInt <= netAvailable;
 
   const tokenSymbol = useCallback((addr: string) =>
     SUPPORTED_TOKENS.find(t => t.address.toLowerCase() === addr.toLowerCase())?.symbol ?? addr.slice(0,8),
@@ -212,19 +212,22 @@ export default function Dashboard() {
   };
 
   const handleOpenShort = async () => {
-    const bAmt  = parse6(borrowAmount);
-    const tp    = parse6(tpPrice || '0');
-    const sl    = parse6(slPrice || '0');
+    const bAmt = parse6(borrowAmount);
+    const tp   = parse6(tpPrice || '0');
+    const sl   = parse6(slPrice || '0');
 
     if (lockCollateral) {
-      // Standard flow: 125% collateral via AutomationVault
+      // Collateral-locked + TP/SL automation flow via AutomationVault.
+      // The vault holds the collateral on the user's behalf in ShortMarket.
+      // Requires wallet approval of lockedUsdcBigInt; those funds become
+      // the user's reserved collateral tracked in Reserved / Available above.
       const usdc = getERC20(CONTRACTS.USDC);
       const tx1  = await usdc.approve(await automationVault.getAddress(), lockedUsdcBigInt);
       await tx1.wait();
       const tx2  = await automationVault.openShortWithRules(borrowToken, bAmt, lockedUsdcBigInt, tp, sl);
       await tx2.wait();
     } else {
-      // No-lock flow: borrow tokens go to wallet
+      // No-lock: borrow tokens go to wallet; user manages position manually
       const tx = await shortMarket.openShort(borrowToken, bAmt, 0n);
       await tx.wait();
     }
@@ -255,29 +258,28 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8 animate-in fade-in duration-500">
-      {/* Header — wallet balances */}
+      {/* Header — collateral state */}
       <div className="flex flex-wrap justify-between items-center gap-4">
         <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-indigo-400">
           Shortsboard
         </h1>
         <div className="flex gap-3 flex-wrap text-sm items-center">
-          {/* Available Collateral = wallet USDC minus what's locked in open positions */}
-          <div className="glass-card px-4 py-2 text-slate-300" title="Wallet USDC available after locked positions">
-            <div className="text-xs text-slate-500 mb-0.5">Collateral Available</div>
-            <span className={`font-bold text-base ${walletUsdc >= totalLocked ? 'text-emerald-400' : 'text-red-400'}`}>
-              ${fmt6(walletUsdc >= totalLocked ? walletUsdc - totalLocked : 0n, 2)}
-            </span>
-            {totalLocked > 0n && (
-              <span className="text-xs text-slate-500 ml-2">({fmt6(walletUsdc, 2)} − {fmt6(totalLocked, 2)} locked)</span>
-            )}
+          {/* Collateral = deposited into ShortMarket. Available = deposited − all locked positions. */}
+          <div className="glass-card px-4 py-2 text-slate-300" title="Total USDC deposited as collateral">
+            <div className="text-xs text-slate-500 mb-0.5">Collateral</div>
+            <span className="text-white font-bold text-base">${fmt6(deposited, 2)}</span>
           </div>
-          <div className="glass-card px-4 py-2 text-slate-300" title="USDC locked in all active positions">
-            <div className="text-xs text-slate-500 mb-0.5">Locked in Positions</div>
+          <div className="glass-card px-4 py-2 text-slate-300"
+            title="Collateral reserved by open positions (125% of position value)">
+            <div className="text-xs text-slate-500 mb-0.5">Reserved</div>
             <span className="text-amber-400 font-bold text-base">${fmt6(totalLocked, 2)}</span>
           </div>
-          <div className="glass-card px-4 py-2 text-slate-300">
-            <div className="text-xs text-slate-500 mb-0.5">Direct Deposit</div>
-            <span className="text-white font-bold text-base">${fmt6(deposited, 2)}</span>
+          <div className="glass-card px-4 py-2 text-slate-300"
+            title="Collateral available to open new positions">
+            <div className="text-xs text-slate-500 mb-0.5">Available</div>
+            <span className={`font-bold text-base ${deposited >= totalLocked ? 'text-emerald-400' : 'text-red-400'}`}>
+              ${fmt6(deposited >= totalLocked ? deposited - totalLocked : 0n, 2)}
+            </span>
           </div>
           <button onClick={refreshPrices}
             className="glass-card px-3 py-2 text-slate-400 hover:text-white transition text-xs"
@@ -380,9 +382,9 @@ export default function Dashboard() {
             {lockCollateral && (
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="text-xs text-slate-400">Required Collateral (125%)</label>
+                  <label className="text-xs text-slate-400">Required Collateral (125% of position value)</label>
                   <span className={`text-xs font-semibold ${hasCapacity ? 'text-emerald-400' : 'text-red-400'}`}>
-                    Wallet: ${fmt6(walletUsdc, 2)} USDC
+                    Available: ${fmt6(netAvailable, 2)} USDC
                   </span>
                 </div>
                 <div className={`input-field w-full flex items-center justify-between bg-slate-800/60 cursor-default select-none
@@ -398,7 +400,7 @@ export default function Dashboard() {
                 </div>
                 {!hasCapacity && (
                   <p className="text-xs text-red-400 mt-1">
-                    Insufficient wallet USDC. Max borrow ≈ {currentPrice > 0 ? (Number(walletUsdc) / 1e6 / currentPrice / COLLATERAL_RATIO).toFixed(0) : '—'} {selectedToken.symbol}
+                    Insufficient collateral. Max borrow ≈ {currentPrice > 0 ? (Number(netAvailable) / 1e6 / currentPrice / COLLATERAL_RATIO).toFixed(0) : '—'} {selectedToken.symbol}
                   </p>
                 )}
               </div>
